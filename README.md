@@ -1,3 +1,96 @@
-# tokoro-town-ux-demo
+# Tokoro Town — Scroll Camera UX Demo
 
-Scroll camera UX exploration. Initial placeholder — full files will be uploaded next.
+縦スクロールを「下に進む」ではなく「世界の中をカメラが動く」体験に置き換えた、スクロールストーリーテリングのUX実験デモ。
+
+縦・横・斜め・奥行き（ズーム）など多方向の視点移動を、スクロール位置で駆動するパターンを検証しています。
+
+## デモの特徴
+
+### 1枚絵の世界をカメラで旅する
+
+- 4000×3000pxの仮想世界に、山・川・橋・祭り・町などのSVGイラストを配置
+- スクロール量からカメラの焦点座標と拡大率を補間し、`transform: translate() scale()` で連続的に視点移動
+- 8つのキーポーズ間を `easeInOutCubic` で補間 → ズームイン／パン／斜め移動／引き戻しを織り交ぜる
+
+### 連続するグラデーション背景
+
+スクロール位置に応じて背景色をRGB補間で滑らかに遷移。朝→昼→夕→夜→朝の循環構造。
+
+### テキストオーバーレイ
+
+各シーンに連動して、説明文＋CTAボタンが画面の左／右／下からフェードイン。
+
+### ハンバーガーメニュー
+
+7章すべてのインデックス。各項目クリックで該当シーンへスムーズスクロール。
+
+### AIチャット風検索
+
+タグ・タイトル・本文をスコアリングしてマッチするシーンを返答するクライアントサイド検索。タイピング演出付き。
+
+## 動作環境
+
+依存ライブラリなし。素のHTML / CSS / JavaScript のみ。
+
+## ローカルでの実行方法
+
+```bash
+# このリポジトリをクローン
+git clone https://github.com/<your-account>/tokoro-town-ux-demo.git
+cd tokoro-town-ux-demo
+
+# 簡易HTTPサーバーを起動（Python 3）
+python3 -m http.server 8765
+
+# ブラウザでアクセス
+open http://localhost:8765/
+```
+
+`file://` で直接開いてもおおむね動作しますが、ローカルサーバー経由を推奨します。
+
+## ファイル構成
+
+```
+.
+├── index.html   # 世界のSVGイラスト + テキストオーバーレイ + UIパネル
+├── style.css    # レイアウト、グラデーション、パネルアニメーション
+├── script.js    # カメラ補間、スクロール連動、検索ロジック
+└── README.md
+```
+
+## カスタマイズのポイント
+
+### カメラのポーズを変える
+
+`script.js` の `POSES` 配列を編集：
+
+```js
+{ p: 0.42, cx: 2400, cy: 1450, scale: 0.85, bg: '#8fb88a' }
+// p: スクロール進捗(0-1) / cx,cy: 焦点座標 / scale: 拡大率 / bg: 背景色
+```
+
+### スクロール速度の調整
+
+`style.css` の `.scroll-track` の `height` を変更：
+
+```css
+.scroll-track { height: 1400vh; } /* 大きいほど遅い */
+```
+
+### 章タイトル・説明文を変える
+
+`index.html` の `.menu-list` と `.overlay` 内のテキストを編集。
+
+### 検索対象のシーン情報を追加・変更
+
+`script.js` の `SECTIONS` 配列を編集（`tags` がマッチング精度に効きます）。
+
+## 技術的なメモ
+
+- カメラ補間: `transform-origin: 0 0` を起点に、焦点座標が画面中央に来るよう逆算で `translate` を計算
+- 遅延スクロール: `position: fixed` のビューポート + 背後の透明な高さスペーサー（`scroll-track`）で、スクロール量と画面の動きを分離
+- パフォーマンス: `requestAnimationFrame` でスクロールハンドラをスロットル、`will-change: transform` でレイヤ昇格
+
+## ライセンス
+
+MIT

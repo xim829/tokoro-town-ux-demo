@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scroll Camera UX Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Provides scroll length -->
+<div class="scroll-track" aria-hidden="true"></div>
+
+<!-- Fixed viewport: the camera's window -->
+<div class="viewport">
+
+  <!-- The world: scaled & panned by scroll position -->
+  <div class="world">
+
+    <!-- Sky / clouds layer (top of world) -->
+    <svg class="w-cloud" style="top:80px;left:200px;width:380px;" viewBox="0 0 200 80">
+      <path d="M30,60 Q10,60 10,40 Q10,20 30,22 Q35,5 55,15 Q70,3 90,15 Q105,8 115,20 Q140,15 145,38 Q160,40 155,58 Q160,72 140,72 L40,72 Q28,72 30,60Z" fill="#f4a896"/>
+    </svg>
+    <svg class="w-cloud" style="top:240px;left:1100px;width:480px;" viewBox="0 0 200 80">
+      <path d="M30,60 Q10,60 10,40 Q10,20 30,22 Q35,5 55,15 Q70,3 90,15 Q105,8 115,20 Q140,15 145,38 Q160,40 155,58 Q160,72 140,72 L40,72 Q28,72 30,60Z" fill="#e88c7a" opacity="0.7"/>
+    </svg>
+    <svg class="w-cloud" style="top:160px;left:2600px;width:420px;" viewBox="0 0 200 80">
+      <path d="M30,60 Q10,60 10,40 Q10,20 30,22 Q35,5 55,15 Q70,3 90,15 Q105,8 115,20 Q140,15 145,38 Q160,40 155,58 Q160,72 140,72 L40,72 Q28,72 30,60Z" fill="#f4a896" opacity="0.6"/>
+    </svg>
+    <svg class="w-cloud" style="top:380px;left:3300px;width:380px;" viewBox="0 0 200 80">
+      <path d="M30,60 Q10,60 10,40 Q10,20 30,22 Q35,5 55,15 Q70,3 90,15 Q105,8 115,20 Q140,15 145,38 Q160,40 155,58 Q160,72 140,72 L40,72 Q28,72 30,60Z" fill="#e88c7a" opacity="0.5"/>
+    </svg>
+    <svg class="w-cloud" style="top:550px;left:500px;width:300px;" viewBox="0 0 200 80">
+      <path d="M30,60 Q10,60 10,40 Q10,20 30,22 Q35,5 55,15 Q70,3 90,15 Q105,8 115,20 Q140,15 145,38 Q160,40 155,58 Q160,72 140,72 L40,72 Q28,72 30,60Z" fill="#f4a896" opacity="0.5"/>
+    </svg>
+
+    <!-- Mountain range (mid-upper) -->
+    <svg class="w-mountains" style="top:600px;left:0;width:4000px;height:700px;" viewBox="0 0 4000 700" preserveAspectRatio="none">
+      <path d="M0,700 L300,400 L600,500 L900,250 L1200,420 L1500,200 L1800,420 L2100,180 L2400,400 L2700,260 L3000,440 L3300,300 L3600,460 L4000,700 Z" fill="#5a7a6e" opacity="0.55"/>
+      <path d="M0,700 L200,500 L500,580 L800,380 L1100,520 L1400,340 L1700,520 L2000,300 L2300,500 L2600,380 L2900,540 L3200,400 L3500,560 L3800,440 L4000,700 Z" fill="#3a5a4e"/>
+      <path d="M900,250 L1050,335 L1200,420 Z" fill="#fff" opacity="0.4"/>
+      <path d="M1500,200 L1650,310 L1800,420 Z" fill="#fff" opacity="0.4"/>
+      <path d="M2100,180 L2250,290 L2400,400 Z" fill="#fff" opacity="0.4"/>
+      <path d="M3300,300 L3450,380 L3600,460 Z" fill="#fff" opacity="0.4"/>
+    </svg>
+
+    <!-- River winding through middle -->
+    <svg class="w-river" style="top:1100px;left:0;width:4000px;height:1000px;" viewBox="0 0 4000 1000" preserveAspectRatio="none">
+      <path d="M-50,100 Q400,300 700,250 T1500,500 T2300,400 T3100,650 T4050,500" stroke="#7fb8d4" stroke-width="55" fill="none" stroke-linecap="round" opacity="0.85"/>
+      <path d="M-50,110 Q400,310 700,260 T1500,510 T2300,410 T3100,660 T4050,510" stroke="#a8d4e8" stroke-width="20" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <!-- riverbank trees -->
+      <circle cx="350" cy="350" r="28" fill="#4a7a5e"/>
+      <circle cx="380" cy="370" r="22" fill="#5a8a6e"/>
+      <circle cx="1100" cy="500" r="32" fill="#4a7a5e"/>
+      <circle cx="1130" cy="520" r="24" fill="#5a8a6e"/>
+      <circle cx="2000" cy="500" r="26" fill="#4a7a5e"/>
+      <circle cx="2700" cy="600" r="28" fill="#4a7a5e"/>
+      <circle cx="3500" cy="700" r="30" fill="#4a7a5e"/>
+    </svg>
+
+    <!-- Bridges -->
+    <svg class="w-bridge" style="top:1230px;left:680px;width:200px;transform:rotate(-15deg);" viewBox="0 0 200 100">
+      <path d="M0,80 Q100,5 200,80 L200,95 L0,95 Z" fill="#a08566"/>
+      <path d="M0,80 Q100,5 200,80" stroke="#7a5a3a" stroke-width="2" fill="none"/>
+      <path d="M20,82 Q100,18 180,82" stroke="#7a5a3a" stroke-width="2" fill="none"/>
+      <line x1="50" y1="50" x2="50" y2="85" stroke="#7a5a3a" stroke-width="2"/>
+      <line x1="100" y1="20" x2="100" y2="85" stroke="#7a5a3a" stroke-width="2"/>
+      <line x1="150" y1="50" x2="150" y2="85" stroke="#7a5a3a" stroke-width="2"/>
+    </svg>
+    <svg class="w-bridge" style="top:1620px;left:2200px;width:240px;transform:rotate(8deg);" viewBox="0 0 220 100">
+      <rect x="10" y="60" width="200" height="10" fill="#c4574a"/>
+      <path d="M10,60 L60,15 L110,60 L160,15 L210,60" stroke="#c4574a" stroke-width="6" fill="none"/>
+      <line x1="35" y1="38" x2="35" y2="60" stroke="#c4574a" stroke-width="3"/>
+      <line x1="85" y1="38" x2="85" y2="60" stroke="#c4574a" stroke-width="3"/>
+      <line x1="135" y1="38" x2="135" y2="60" stroke="#c4574a" stroke-width="3"/>
+      <line x1="185" y1="38" x2="185" y2="60" stroke="#c4574a" stroke-width="3"/>
+    </svg>
+
+    <!-- Festival cluster (center-right) -->
+    <div class="w-festival" style="top:1300px;left:1500px;">
+      <!-- Torii -->
+      <svg style="position:absolute;top:0;left:60px;width:200px;" viewBox="0 0 200 240">
+        <rect x="10" y="20" width="180" height="14" fill="#c4574a"/>
+        <rect x="0" y="4" width="200" height="14" fill="#c4574a"/>
+        <rect x="30" y="38" width="140" height="6" fill="#3a2a20"/>
+        <rect x="34" y="40" width="14" height="200" fill="#c4574a"/>
+        <rect x="152" y="40" width="14" height="200" fill="#c4574a"/>
+      </svg>
+
+      <!-- Lantern strand -->
+      <svg style="position:absolute;top:30px;left:-300px;width:1000px;" viewBox="0 0 1000 100">
+        <line x1="0" y1="20" x2="1000" y2="20" stroke="#8b6f47" stroke-width="3"/>
+        <g transform="translate(120,20)"><ellipse cx="0" cy="30" rx="20" ry="28" fill="#e85a3a"/><rect x="-22" y="2" width="44" height="6" fill="#2a2a2a"/><rect x="-22" y="50" width="44" height="6" fill="#2a2a2a"/></g>
+        <g transform="translate(280,20)"><ellipse cx="0" cy="30" rx="20" ry="28" fill="#e8a83a"/><rect x="-22" y="2" width="44" height="6" fill="#2a2a2a"/><rect x="-22" y="50" width="44" height="6" fill="#2a2a2a"/></g>
+        <g transform="translate(440,20)"><ellipse cx="0" cy="30" rx="20" ry="28" fill="#e85a3a"/><rect x="-22" y="2" width="44" height="6" fill="#2a2a2a"/><rect x="-22" y="50" width="44" height="6" fill="#2a2a2a"/></g>
+        <g transform="translate(600,20)"><ellipse cx="0" cy="30" rx="20" ry="28" fill="#e8a83a"/><rect x="-22" y="2" width="44" height="6" fill="#2a2a2a"/><rect x="-22" y="50" width="44" height="6" fill="#2a2a2a"/></g>
+        <g transform="translate(760,20)"><ellipse cx="0" cy="30" rx="20" ry="28" fill="#e85a3a"/><rect x="-22" y="2" width="44" height="6" fill="#2a2a2a"/><rect x="-22" y="50" width="44" height="6" fill="#2a2a2a"/></g>
+        <g transform="translate(920,20)"><ellipse cx="0" cy="30" rx="20" ry="28" fill="#e8a83a"/><rect x="-22" y="2" width="44" height="6" fill="#2a2a2a"/><rect x="-22" y="50" width="44" height="6" fill="#2a2a2a"/></g>
+      </svg>
+
+      <!-- Mikoshi -->
+      <svg style="position:absolute;top:300px;left:-150px;width:280px;" viewBox="0 0 240 220">
+        <rect x="30" y="50" width="180" height="50" fill="#c89a3a" stroke="#7a5a20" stroke-width="3"/>
+        <rect x="20" y="100" width="200" height="14" fill="#7a5a20"/>
+        <path d="M10,50 L120,0 L230,50 Z" fill="#7a3a30"/>
+        <circle cx="120" cy="0" r="8" fill="#e8c66e"/>
+        <line x1="-40" y1="110" x2="280" y2="110" stroke="#5a3a20" stroke-width="6"/>
+        <line x1="-40" y1="130" x2="280" y2="130" stroke="#5a3a20" stroke-width="6"/>
+        <g transform="translate(0,140)"><circle cx="0" cy="0" r="14" fill="#e8c7a0"/><rect x="-3" y="-18" width="6" height="6" fill="#fff"/><rect x="-18" y="14" width="36" height="40" fill="#3a7a5a"/></g>
+        <g transform="translate(80,140)"><circle cx="0" cy="0" r="14" fill="#e8c7a0"/><rect x="-3" y="-18" width="6" height="6" fill="#fff"/><rect x="-18" y="14" width="36" height="40" fill="#3a7a5a"/></g>
+        <g transform="translate(160,140)"><circle cx="0" cy="0" r="14" fill="#e8c7a0"/><rect x="-3" y="-18" width="6" height="6" fill="#fff"/><rect x="-18" y="14" width="36" height="40" fill="#3a7a5a"/></g>
+        <g transform="translate(240,140)"><circle cx="0" cy="0" r="14" fill="#e8c7a0"/><rect x="-3" y="-18" width="6" height="6" fill="#fff"/><rect x="-18" y="14" width="36" height="40" fill="#3a7a5a"/></g>
+      </svg>
+
+      <!-- Dancers -->
+      <svg style="position:absolute;top:470px;left:300px;width:120px;" viewBox="-30 -120 80 150" class="dancer-svg">
+        <circle cx="0" cy="-90" r="18" fill="#e8c7a0"/>
+        <path d="M-15,-95 Q0,-115 15,-95 L15,-85 L-15,-85 Z" fill="#2a2a2a"/>
+        <path d="M-25,-70 Q0,-50 25,-70 L25,-10 L-25,-10 Z" fill="#c4574a"/>
+        <path d="M-25,-10 L-15,30 L-5,-10 Z" fill="#fff"/>
+        <path d="M5,-10 L15,30 L25,-10 Z" fill="#fff"/>
+        <line x1="20" y1="-50" x2="50" y2="-90" stroke="#e8c7a0" stroke-width="6" stroke-linecap="round"/>
+        <path d="M50,-90 L80,-105 L82,-75 L52,-80 Z" fill="#e8a83a" stroke="#7a5a20" stroke-width="1.5"/>
+      </svg>
+      <svg style="position:absolute;top:470px;left:430px;width:120px;" viewBox="-30 -120 80 150" class="dancer-svg" data-delay="0.2">
+        <circle cx="0" cy="-90" r="18" fill="#e8c7a0"/>
+        <path d="M-15,-95 Q0,-115 15,-95 L15,-85 L-15,-85 Z" fill="#2a2a2a"/>
+        <path d="M-25,-70 Q0,-50 25,-70 L25,-10 L-25,-10 Z" fill="#3a5a8a"/>
+        <path d="M-25,-10 L-15,30 L-5,-10 Z" fill="#fff"/>
+        <path d="M5,-10 L15,30 L25,-10 Z" fill="#fff"/>
+        <line x1="-20" y1="-50" x2="-50" y2="-90" stroke="#e8c7a0" stroke-width="6" stroke-linecap="round"/>
+        <path d="M-50,-90 L-80,-105 L-82,-75 L-52,-80 Z" fill="#e85a3a" stroke="#7a3a20" stroke-width="1.5"/>
+      </svg>
+      <svg style="position:absolute;top:470px;left:560px;width:120px;" viewBox="-30 -120 80 150" class="dancer-svg" data-delay="0.4">
+        <circle cx="0" cy="-90" r="18" fill="#e8c7a0"/>
+        <path d="M-15,-95 Q0,-115 15,-95 L15,-85 L-15,-85 Z" fill="#2a2a2a"/>
+        <path d="M-25,-70 Q0,-50 25,-70 L25,-10 L-25,-10 Z" fill="#5a8a4a"/>
+        <path d="M-25,-10 L-15,30 L-5,-10 Z" fill="#fff"/>
+        <path d="M5,-10 L15,30 L25,-10 Z" fill="#fff"/>
+        <line x1="20" y1="-50" x2="50" y2="-90" stroke="#e8c7a0" stroke-width="6" stroke-linecap="round"/>
+        <path d="M50,-90 L80,-105 L82,-75 L52,-80 Z" fill="#e8a83a" stroke="#7a5a20" stroke-width="1.5"/>
+      </svg>
+
+      <!-- Drum -->
+      <svg style="position:absolute;top:540px;left:-50px;width:160px;" viewBox="-50 -30 100 80">
+        <ellipse cx="0" cy="20" rx="40" ry="14" fill="#5a3a20"/>
+        <ellipse cx="0" cy="0" rx="44" ry="18" fill="#a87a4a"/>
+        <ellipse cx="0" cy="0" rx="40" ry="14" fill="#e8d4a8"/>
+      </svg>
+
+      <!-- Yatai (food stall) -->
+      <svg style="position:absolute;top:480px;left:780px;width:200px;" viewBox="-100 -100 200 200">
+        <rect x="-80" y="-40" width="160" height="80" fill="#e8d4a8" stroke="#7a5a20" stroke-width="2"/>
+        <path d="M-95,-40 L-80,-80 L80,-80 L95,-40 Z" fill="#c4574a"/>
+        <circle cx="-60" cy="-60" r="8" fill="#e8d4a8"/>
+        <circle cx="-30" cy="-60" r="8" fill="#e8d4a8"/>
+        <circle cx="0" cy="-60" r="8" fill="#e8d4a8"/>
+        <circle cx="30" cy="-60" r="8" fill="#e8d4a8"/>
+        <circle cx="60" cy="-60" r="8" fill="#e8d4a8"/>
+        <rect x="-70" y="-20" width="40" height="50" fill="#a83a30"/>
+        <rect x="-20" y="-20" width="40" height="50" fill="#3a7a5a"/>
+        <rect x="30" y="-20" width="40" height="50" fill="#e8a83a"/>
+      </svg>
+    </div>
+
+    <!-- Town (lower-left to lower-right) -->
+    <div class="w-town">
+      <svg style="position:absolute;top:2200px;left:200px;width:200px;" viewBox="0 0 170 170">
+        <rect x="0" y="50" width="140" height="100" fill="#f0e0c4"/>
+        <path d="M-15,50 L70,-20 L155,50 Z" fill="#5a4a3a"/>
+        <rect x="-20" y="46" width="180" height="10" fill="#3a2a20"/>
+        <rect x="20" y="80" width="30" height="50" fill="#3a4a5a" stroke="#3a2a20" stroke-width="2"/>
+        <rect x="90" y="80" width="30" height="50" fill="#3a4a5a" stroke="#3a2a20" stroke-width="2"/>
+        <rect x="56" y="100" width="28" height="50" fill="#5a3a20"/>
+      </svg>
+      <svg style="position:absolute;top:2240px;left:550px;width:220px;" viewBox="0 0 180 180">
+        <rect x="0" y="60" width="160" height="110" fill="#e8d4a8"/>
+        <rect x="-10" y="40" width="180" height="30" fill="#7a3a30"/>
+        <circle cx="30" cy="55" r="3" fill="#e8c66e"/>
+        <circle cx="80" cy="55" r="3" fill="#e8c66e"/>
+        <circle cx="130" cy="55" r="3" fill="#e8c66e"/>
+        <rect x="20" y="100" width="40" height="60" fill="#5a3a20" stroke="#3a2a20" stroke-width="2"/>
+        <rect x="100" y="100" width="40" height="60" fill="#3a4a5a" stroke="#3a2a20" stroke-width="2"/>
+        <rect x="20" y="70" width="40" height="20" fill="#3a5a8a"/>
+      </svg>
+      <svg style="position:absolute;top:2280px;left:920px;width:180px;" viewBox="0 0 140 160">
+        <rect x="0" y="40" width="120" height="100" fill="#fff"/>
+        <path d="M-10,40 L60,-10 L130,40 Z" fill="#a83a3a"/>
+        <rect x="-15" y="36" width="150" height="8" fill="#7a2a2a"/>
+        <rect x="20" y="60" width="25" height="35" fill="#7fb8d4" stroke="#3a2a20" stroke-width="1.5"/>
+        <rect x="75" y="60" width="25" height="35" fill="#7fb8d4" stroke="#3a2a20" stroke-width="1.5"/>
+        <rect x="48" y="90" width="25" height="50" fill="#5a3a20"/>
+      </svg>
+      <svg style="position:absolute;top:2200px;left:1280px;width:200px;" viewBox="0 0 170 170">
+        <rect x="0" y="50" width="130" height="100" fill="#e8c7a0"/>
+        <path d="M-15,50 L65,0 L145,50 Z" fill="#3a4a5a"/>
+        <rect x="-20" y="46" width="170" height="8" fill="#1a2a3a"/>
+        <rect x="20" y="80" width="30" height="40" fill="#3a4a5a" stroke="#3a2a20" stroke-width="2"/>
+        <rect x="80" y="80" width="30" height="40" fill="#3a4a5a" stroke="#3a2a20" stroke-width="2"/>
+        <rect x="50" y="100" width="30" height="50" fill="#5a3a20"/>
+      </svg>
+      <svg style="position:absolute;top:2250px;left:1700px;width:200px;" viewBox="0 0 170 170">
+        <rect x="0" y="50" width="140" height="100" fill="#f0e0c4"/>
+        <path d="M-15,50 L70,-20 L155,50 Z" fill="#7a3a30"/>
+        <rect x="-20" y="46" width="180" height="10" fill="#3a1a10"/>
+        <rect x="20" y="80" width="30" height="50" fill="#3a4a5a" stroke="#3a2a20" stroke-width="2"/>
+        <rect x="90" y="80" width="30" height="50" fill="#3a4a5a" stroke="#3a2a20" stroke-width="2"/>
+      </svg>
+      <svg style="position:absolute;top:2300px;left:2150px;width:220px;" viewBox="0 0 180 180">
+        <rect x="0" y="60" width="160" height="110" fill="#d4b89a"/>
+        <rect x="-10" y="40" width="180" height="30" fill="#3a4a5a"/>
+        <rect x="20" y="100" width="40" height="60" fill="#5a3a20" stroke="#3a2a20" stroke-width="2"/>
+        <rect x="100" y="100" width="40" height="60" fill="#3a4a5a" stroke="#3a2a20" stroke-width="2"/>
+      </svg>
+
+      <!-- Trees -->
+      <svg style="position:absolute;top:2380px;left:80px;width:90px;" viewBox="-40 0 80 100">
+        <rect x="-5" y="60" width="10" height="35" fill="#5a3a20"/>
+        <circle cx="0" cy="40" r="30" fill="#4a7a5e"/>
+        <circle cx="-15" cy="55" r="22" fill="#5a8a6e"/>
+        <circle cx="15" cy="55" r="22" fill="#5a8a6e"/>
+      </svg>
+      <svg style="position:absolute;top:2400px;left:480px;width:60px;" viewBox="-30 0 60 100">
+        <rect x="-4" y="60" width="8" height="35" fill="#5a3a20"/>
+        <circle cx="0" cy="45" r="22" fill="#5a8a6e"/>
+      </svg>
+      <svg style="position:absolute;top:2400px;left:1180px;width:70px;" viewBox="-35 0 70 100">
+        <rect x="-4" y="60" width="8" height="35" fill="#5a3a20"/>
+        <circle cx="0" cy="40" r="25" fill="#4a7a5e"/>
+        <circle cx="-12" cy="50" r="18" fill="#5a8a6e"/>
+      </svg>
+      <svg style="position:absolute;top:2410px;left:2050px;width:60px;" viewBox="-30 0 60 100">
+        <rect x="-4" y="60" width="8" height="35" fill="#5a3a20"/>
+        <circle cx="0" cy="45" r="22" fill="#5a8a6e"/>
+      </svg>
+      <svg style="position:absolute;top:2390px;left:2500px;width:80px;" viewBox="-40 0 80 100">
+        <rect x="-5" y="60" width="10" height="35" fill="#5a3a20"/>
+        <circle cx="0" cy="40" r="30" fill="#4a7a5e"/>
+        <circle cx="-15" cy="55" r="22" fill="#5a8a6e"/>
+      </svg>
+
+      <!-- People in town -->
+      <svg style="position:absolute;top:2480px;left:780px;width:24px;" viewBox="-12 -10 24 50">
+        <circle cx="0" cy="0" r="8" fill="#e8c7a0"/>
+        <rect x="-8" y="8" width="16" height="20" fill="#3a5a8a"/>
+        <rect x="-7" y="28" width="6" height="10" fill="#2a2a2a"/>
+        <rect x="1" y="28" width="6" height="10" fill="#2a2a2a"/>
+      </svg>
+      <svg style="position:absolute;top:2490px;left:1450px;width:24px;" viewBox="-12 -10 24 50">
+        <circle cx="0" cy="0" r="8" fill="#e8c7a0"/>
+        <rect x="-8" y="8" width="16" height="20" fill="#c4574a"/>
+        <rect x="-7" y="28" width="6" height="10" fill="#2a2a2a"/>
+        <rect x="1" y="28" width="6" height="10" fill="#2a2a2a"/>
+      </svg>
+      <svg style="position:absolute;top:2500px;left:1980px;width:24px;" viewBox="-12 -10 24 50">
+        <circle cx="0" cy="0" r="8" fill="#e8c7a0"/>
+        <rect x="-8" y="8" width="16" height="20" fill="#5a8a4a"/>
+        <rect x="-7" y="28" width="6" height="10" fill="#2a2a2a"/>
+        <rect x="1" y="28" width="6" height="10" fill="#2a2a2a"/>
+      </svg>
+    </div>
+
+    <!-- Scattered far-off elements -->
+    <svg class="w-cloud" style="top:2700px;left:300px;width:340px;" viewBox="0 0 200 80">
+      <path d="M30,60 Q10,60 10,40 Q10,20 30,22 Q35,5 55,15 Q70,3 90,15 Q105,8 115,20 Q140,15 145,38 Q160,40 155,58 Q160,72 140,72 L40,72 Q28,72 30,60Z" fill="#f4a896" opacity="0.5"/>
+    </svg>
+    <svg class="w-cloud" style="top:2750px;left:3100px;width:340px;" viewBox="0 0 200 80">
+      <path d="M30,60 Q10,60 10,40 Q10,20 30,22 Q35,5 55,15 Q70,3 90,15 Q105,8 115,20 Q140,15 145,38 Q160,40 155,58 Q160,72 140,72 L40,72 Q28,72 30,60Z" fill="#e88c7a" opacity="0.5"/>
+    </svg>
+
+  </div><!-- /world -->
+
+  <!-- Text overlays (fixed in viewport) -->
+  <div class="overlays">
+    <div class="overlay" data-from="0" data-to="0.10">
+      <div class="ov-content">
+        <div class="hero-title">
+          <span>と</span><span>こ</span><span>ろ</span>
+          <span>の</span><span>ま</span><span>ち</span>
+          <em>TOKORO TOWN — DEMO</em>
+        </div>
+      </div>
+    </div>
+    <div class="overlay" data-from="0.13" data-to="0.22" data-pos="left">
+      <div class="ov-content light">
+        <p class="lead">山あいに</p>
+        <h2>小さな町があります</h2>
+        <p class="caption">ここから物語がはじまります</p>
+        <p class="ov-desc">山に抱かれた静かな土地で、四季が暮らしのリズムを刻みます。澄んだ空気と稜線の風景が、町の人々の日々を支えてきました。</p>
+        <a href="#land" class="ov-btn" data-page="land">土地を知る →</a>
+      </div>
+    </div>
+    <div class="overlay" data-from="0.27" data-to="0.36" data-pos="right">
+      <div class="ov-content light">
+        <h2>川が流れ、橋がかかる</h2>
+        <p class="caption">人と人をつなぐ場所</p>
+        <p class="ov-desc">町を貫く一本の川。石造りのアーチ橋と赤い鉄橋が、両岸の暮らしを今もつないでいます。</p>
+        <a href="#river" class="ov-btn" data-page="river">川辺を歩く →</a>
+      </div>
+    </div>
+    <div class="overlay" data-from="0.42" data-to="0.52" data-pos="left">
+      <div class="ov-content light">
+        <p class="lead">夏が来れば</p>
+        <h2>祭りがはじまる</h2>
+        <p class="ov-desc">提灯が連なり、神輿が町を巡ります。夜になると道沿いに灯りが並び、賑やかな人の声が町を包みます。</p>
+        <a href="#festival" class="ov-btn" data-page="festival">祭りの予定を見る →</a>
+      </div>
+    </div>
+    <div class="overlay" data-from="0.58" data-to="0.68" data-pos="bottom">
+      <div class="ov-content light">
+        <h2>受け継がれる、人と踊り</h2>
+        <p class="ov-desc">何代にもわたって伝えられてきた郷土の舞。扇の動きや足の運びひとつに、地域の記憶が込められています。</p>
+        <a href="#culture" class="ov-btn" data-page="culture">郷土芸能について →</a>
+      </div>
+    </div>
+    <div class="overlay" data-from="0.74" data-to="0.85" data-pos="right">
+      <div class="ov-content">
+        <h2>暮らしの風景</h2>
+        <p class="caption">家、田畑、行き交う人</p>
+        <p class="ov-desc">町に並ぶ家々と、その間を歩く人々。日々の営みの中にこそ、この場所の物語が息づいています。</p>
+        <a href="#life" class="ov-btn" data-page="life">暮らしを覗く →</a>
+      </div>
+    </div>
+    <div class="overlay" data-from="0.90" data-to="1.00">
+      <div class="ov-content end">
+        <h2>とこ ろの まち。</h2>
+        <p>新しい物語が、はじまります。</p>
+        <div class="cta-buttons">
+          <a href="#" class="cta">町を訪ねる</a>
+          <a href="#" class="cta cta-outline">物語を読む</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /viewport -->
+
+<!-- Fixed UI -->
+<div class="fixed-ui">
+  <button class="ui-btn menu-btn" aria-label="メニュー">
+    <span></span><span></span><span></span>
+  </button>
+  <button class="ui-btn avatar-btn" aria-label="キャラクター">
+    <svg viewBox="0 0 40 40" width="40" height="40">
+      <circle cx="20" cy="20" r="18" fill="#c4a17a"/>
+      <ellipse cx="14" cy="20" rx="2" ry="3" fill="#2a2a2a"/>
+      <ellipse cx="26" cy="20" rx="2" ry="3" fill="#2a2a2a"/>
+      <path d="M14,28 Q20,32 26,28" stroke="#2a2a2a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+
+<div class="scroll-arrow" aria-label="スクロール">
+  <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+</div>
+
+<div class="progress-bar"><div class="progress-fill"></div></div>
+
+<!-- Backdrop for panels -->
+<div class="panel-backdrop" data-close></div>
+
+<!-- Menu panel (hamburger) -->
+<aside class="side-panel menu-panel" data-panel="menu" aria-hidden="true">
+  <div class="panel-head">
+    <h3>目次</h3>
+    <button class="panel-close" data-close aria-label="閉じる">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <p class="panel-sub">この町の物語を、章ごとに辿る</p>
+  <ul class="menu-list">
+    <li>
+      <button class="menu-item" data-progress="0.00">
+        <span class="mi-num">01</span>
+        <span class="mi-body">
+          <span class="mi-title">はじまり</span>
+          <span class="mi-desc">町の全景。空に浮かぶ雲のなかから物語ははじまる。</span>
+        </span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-item" data-progress="0.15">
+        <span class="mi-num">02</span>
+        <span class="mi-body">
+          <span class="mi-title">山あいの町</span>
+          <span class="mi-desc">山に囲まれた土地。四季の移ろいが暮らしを形づくる。</span>
+        </span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-item" data-progress="0.30">
+        <span class="mi-num">03</span>
+        <span class="mi-body">
+          <span class="mi-title">川と橋</span>
+          <span class="mi-desc">町を貫く流れと、人々をつないできた二つの橋。</span>
+        </span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-item" data-progress="0.45">
+        <span class="mi-num">04</span>
+        <span class="mi-body">
+          <span class="mi-title">祭りの灯り</span>
+          <span class="mi-desc">提灯が連なる夜。神輿と屋台が町を彩る。</span>
+        </span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-item" data-progress="0.60">
+        <span class="mi-num">05</span>
+        <span class="mi-body">
+          <span class="mi-title">舞と人</span>
+          <span class="mi-desc">代々伝わる郷土の舞。扇の動きに記憶が宿る。</span>
+        </span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-item" data-progress="0.78">
+        <span class="mi-num">06</span>
+        <span class="mi-body">
+          <span class="mi-title">暮らしの風景</span>
+          <span class="mi-desc">家、田畑、行き交う人。日々の営みの中にある物語。</span>
+        </span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-item" data-progress="0.95">
+        <span class="mi-num">07</span>
+        <span class="mi-body">
+          <span class="mi-title">そして、また</span>
+          <span class="mi-desc">物語は循環する。新しいはじまりへ。</span>
+        </span>
+      </button>
+    </li>
+  </ul>
+  <div class="panel-foot">
+    <p>とこ ろの まち。 / TOKORO TOWN — DEMO</p>
+  </div>
+</aside>
+
+<!-- AI Search panel -->
+<aside class="side-panel search-panel" data-panel="search" aria-hidden="true">
+  <div class="panel-head">
+    <h3>AIに聞く</h3>
+    <button class="panel-close" data-close aria-label="閉じる">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <p class="panel-sub">この町について、なんでもお聞きください</p>
+
+  <div class="chat-area" id="chatArea">
+    <div class="chat-msg ai">
+      <div class="chat-avatar">AI</div>
+      <div class="chat-bubble">
+        こんにちは。町の中の物語を案内します。<br>
+        気になる場所や知りたいことを入力してください。
+      </div>
+    </div>
+  </div>
+
+  <div class="suggest-chips">
+    <button class="chip" data-q="お祭りはいつ？">お祭りはいつ？</button>
+    <button class="chip" data-q="見どころは？">見どころは？</button>
+    <button class="chip" data-q="川について教えて">川について教えて</button>
+    <button class="chip" data-q="郷土芸能">郷土芸能</button>
+  </div>
+
+  <form class="search-form" id="searchForm">
+    <input type="text" id="searchInput" placeholder="例: 祭りの日程は？" autocomplete="off">
+    <button type="submit" aria-label="送信">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h14 M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </form>
+</aside>
+
+<script src="script.js"></script>
+</body>
+</html>
